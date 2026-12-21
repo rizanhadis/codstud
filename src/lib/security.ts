@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { dbQueryOne } from "@/lib/db";
 
-function getAppSecret(): string {
+export function getAppSecret(): string {
   const secret = process.env.APP_SECRET;
   if (!secret || secret.length < 32) {
     if (process.env.NODE_ENV === "production") {

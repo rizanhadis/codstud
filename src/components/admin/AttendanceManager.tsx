@@ -78,9 +78,12 @@ export function AttendanceManager() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ order_id: orderId, attendance_status: status }),
       });
-      if (res.ok) {
-        await loadData(activeSessionId);
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        alert(json.error || "Gagal memperbarui kehadiran.");
+        return;
       }
+      await loadData(activeSessionId);
     } finally {
       setUpdatingId(null);
     }

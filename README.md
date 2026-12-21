@@ -44,13 +44,12 @@ Aplikasi web produksi berbasis **Next.js (App Router) + TypeScript**, **Tailwind
 Jalankan file migrasi secara berurutan di **Supabase Dashboard → SQL Editor** (atau menggunakan `psql` / Supabase CLI):
 1. `supabase/migrations/0001_base_schema.sql`
 2. `supabase/migrations/0002_codstud_extensions.sql`
-3. *(Opsional untuk data awal `/ai-day`)* `supabase/seed.sql`
+3. *(Opsional untuk sekali jalan di Supabase SQL Editor)* `supabase/codstud_supabase_all.sql` (gabungan skema + ekstensi + seed `/ai-day`)
 
 Jika menggunakan `psql` dengan Connection String dari Supabase:
 ```bash
 psql "$DATABASE_URL" -f supabase/migrations/0001_base_schema.sql
 psql "$DATABASE_URL" -f supabase/migrations/0002_codstud_extensions.sql
-psql "$DATABASE_URL" -f supabase/seed.sql
 ```
 
 ### Cara Mengetes Tahap 1

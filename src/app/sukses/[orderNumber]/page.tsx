@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
+import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { SuccessEventTracker } from "@/components/SuccessEventTracker";
 import { getPublicOrderReceipt } from "@/lib/public-queries";
 import {
@@ -45,6 +46,14 @@ function getStatusBadge(orderStatus: string, paymentStatus: string, isFree: bool
   };
 }
 
+function safeDecodeOrderNumber(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 export default async function OrderSuccessPage({
   params,
   searchParams,
@@ -53,7 +62,7 @@ export default async function OrderSuccessPage({
   const { token = "", embed } = await searchParams;
   const isEmbedded = embed === "1" || embed === "true";
 
-  const receipt = await getPublicOrderReceipt(decodeURIComponent(orderNumber), token);
+  const receipt = await getPublicOrderReceipt(safeDecodeOrderNumber(orderNumber), token);
 
   if (!receipt) {
     return (
@@ -110,6 +119,10 @@ export default async function OrderSuccessPage({
 
   return (
     <div className={`flex min-h-screen flex-col ${isEmbedded ? "bg-transparent" : "bg-slate-50"}`}>
+      <AnalyticsScripts
+        metaPixelId={receipt.meta_pixel_id}
+        gaMeasurementId={receipt.ga_measurement_id}
+      />
       <SuccessEventTracker
         productName={receipt.product_name}
         grossRevenue={receipt.total_amount}

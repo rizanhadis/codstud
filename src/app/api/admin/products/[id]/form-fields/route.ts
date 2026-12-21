@@ -44,6 +44,9 @@ export async function GET(
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await context.params;
+  if (!/^\d+$/.test(id)) {
+    return NextResponse.json({ error: "ID produk tidak valid." }, { status: 400 });
+  }
   const fields = await dbQuery(
     `SELECT id::text, field_key, label, field_type, placeholder, helper_text,
             is_required, is_active, sort_order, options, options_source, maps_to
@@ -63,6 +66,9 @@ export async function POST(
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await context.params;
+  if (!/^\d+$/.test(id)) {
+    return NextResponse.json({ error: "ID produk tidak valid." }, { status: 400 });
+  }
   const body = await req.json().catch(() => null);
   const parsed = fieldSchema.safeParse(body);
   if (!parsed.success) {
@@ -109,6 +115,9 @@ export async function PATCH(
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await context.params;
+  if (!/^\d+$/.test(id)) {
+    return NextResponse.json({ error: "ID produk tidak valid." }, { status: 400 });
+  }
   const body = await req.json().catch(() => null);
   const parsed = patchFieldSchema.safeParse(body);
   if (!parsed.success) {

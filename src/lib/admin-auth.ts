@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { dbQueryOne, isDatabaseConfigured } from "@/lib/db";
+import { getAppSecret } from "@/lib/security";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export interface AdminSessionUser {
@@ -13,17 +14,6 @@ export interface AdminSessionUser {
 
 const COOKIE_NAME = "codstud_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24; // 24 jam
-
-function getSigningSecret(): string {
-  const secret = process.env.APP_SECRET;
-  if (!secret || secret.length < 32) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("APP_SECRET wajib diisi minimal 32 karakter.");
-    }
-    return "codstud-dev-only-secret-change-me-0000000000";
-  }
-  return secret;
-}
 
 export function isSupabaseAuthEnabled(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -55,7 +45,7 @@ export function verifyLocalPassword(password: string, stored: string | null): bo
 function signCookiePayload(payloadObj: { id: string; exp: number }): string {
   const payload = Buffer.from(JSON.stringify(payloadObj)).toString("base64url");
   const sig = crypto
-    .createHmac("sha256", getSigningSecret())
+    .createHmac("sha256", getAppSecret())
     .update(payload)
     .digest("base64url");
   return `${payload}.${sig}`;
@@ -66,7 +56,7 @@ function verifyCookiePayload(token: string): { id: string; exp: number } | null 
   if (parts.length !== 2) return null;
   const [payload, sig] = parts;
   const expectedSig = crypto
-    .createHmac("sha256", getSigningSecret())
+    .createHmac("sha256", getAppSecret())
     .update(payload)
     .digest("base64url");
   const a = Buffer.from(sig);

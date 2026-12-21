@@ -121,4 +121,6 @@ export interface PublicOrderReceipt {
   location: string | null;
   cohort_name: string | null;
   whatsapp_admin: string | null;
+  meta_pixel_id: string | null;
+  ga_measurement_id: string | null;
 }

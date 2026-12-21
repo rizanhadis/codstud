@@ -10,7 +10,7 @@ const email = (process.argv[2] || "admin@codstud.id").trim().toLowerCase();
 const password = process.argv[3] || "CodStudAdmin2026!";
 const fullName = process.argv[4] || "Admin CodStud";
 
-const databaseUrl = process.env.DATABASE_URL || "postgresql://huanxin@localhost:5432/codstud";
+const databaseUrl = process.env.DATABASE_URL || "postgresql://localhost:5432/codstud";
 const salt = crypto.randomBytes(16).toString("hex");
 const hash = `scrypt$${salt}$${crypto.scryptSync(password, salt, 64).toString("hex")}`;
 

@@ -175,7 +175,8 @@ export async function getPublicOrderReceipt(
             o.is_free, o.total_amount, o.order_status, o.payment_status,
             c.name AS customer_name, COALESCE(pt.name, c.name) AS participant_name,
             s.session_date, s.start_time::text, s.end_time::text, s.location,
-            co.name AS cohort_name, p.whatsapp_admin
+            co.name AS cohort_name, p.whatsapp_admin,
+            p.meta_pixel_id, p.ga_measurement_id
        FROM public.orders o
        JOIN public.products p ON p.id = o.product_id
        JOIN public.customers c ON c.id = o.customer_id

@@ -93,6 +93,9 @@ export async function PATCH(
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await context.params;
+  if (!/^\d+$/.test(id)) {
+    return NextResponse.json({ error: "ID produk tidak valid." }, { status: 400 });
+  }
   const body = await req.json().catch(() => null);
   const parsed = patchSessionSchema.safeParse(body);
   if (!parsed.success) {
@@ -103,14 +106,26 @@ export async function PATCH(
   }
   const d = parsed.data;
 
-  const existing = await dbQueryOne<{ booked_count: number }>(
-    "SELECT booked_count FROM public.sessions WHERE id = $1 AND product_id = $2",
+  const existing = await dbQueryOne<{
+    booked_count: number;
+    start_time: string;
+    end_time: string;
+  }>(
+    "SELECT booked_count, start_time::text, end_time::text FROM public.sessions WHERE id = $1 AND product_id = $2",
     [d.session_id, id]
   );
   if (!existing) return NextResponse.json({ error: "Sesi tidak ditemukan." }, { status: 404 });
   if (d.quota !== undefined && d.quota < existing.booked_count) {
     return NextResponse.json(
       { error: `Kuota tidak boleh lebih kecil dari peserta terdaftar (${existing.booked_count}).` },
+      { status: 400 }
+    );
+  }
+  const nextStart = d.start_time ?? existing.start_time;
+  const nextEnd = d.end_time ?? existing.end_time;
+  if (nextEnd <= nextStart) {
+    return NextResponse.json(
+      { error: "Jam selesai harus lebih besar dari jam mulai." },
       { status: 400 }
     );
   }
@@ -130,10 +145,21 @@ export async function PATCH(
 
   if (sets.length > 0) {
     vals.push(d.session_id, id);
-    await dbQuery(
-      `UPDATE public.sessions SET ${sets.join(", ")} WHERE id = $${vals.length - 1} AND product_id = $${vals.length}`,
-      vals
-    );
+    try {
+      await dbQuery(
+        `UPDATE public.sessions SET ${sets.join(", ")} WHERE id = $${vals.length - 1} AND product_id = $${vals.length}`,
+        vals
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.includes("uq_sessions_slot")) {
+        return NextResponse.json(
+          { error: "Slot tanggal, jam, dan lokasi tersebut sudah ada." },
+          { status: 409 }
+        );
+      }
+      return NextResponse.json({ error: "Gagal memperbarui sesi." }, { status: 500 });
+    }
   }
   return NextResponse.json({ ok: true });
 }

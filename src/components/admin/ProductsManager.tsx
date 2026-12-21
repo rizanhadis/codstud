@@ -238,7 +238,12 @@ export function ProductsManager() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ is_active: !p.is_active }),
     });
-    if (res.ok) await loadProducts();
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      alert(json.error || "Gagal mengubah status produk.");
+      return;
+    }
+    await loadProducts();
   };
 
   const copyFormLink = (p: AdminProductRow) => {
@@ -287,10 +292,13 @@ export function ProductsManager() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ session_id: s.id, quota: nextQuota }),
     });
-    if (res.ok) {
-      await openSessionsModal(sessionProduct);
-      await loadProducts();
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      alert(json.error || "Gagal memperbarui kuota sesi.");
+      return;
     }
+    await openSessionsModal(sessionProduct);
+    await loadProducts();
   };
 
   const handleToggleSessionActive = async (s: AdminSessionRow) => {
@@ -300,10 +308,13 @@ export function ProductsManager() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ session_id: s.id, is_active: !s.is_active }),
     });
-    if (res.ok) {
-      await openSessionsModal(sessionProduct);
-      await loadProducts();
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      alert(json.error || "Gagal mengubah status sesi.");
+      return;
     }
+    await openSessionsModal(sessionProduct);
+    await loadProducts();
   };
 
   // Form Fields
@@ -345,10 +356,13 @@ export function ProductsManager() {
           .filter(Boolean),
       }),
     });
-    if (res.ok) {
-      setEditingFieldId(null);
-      await openFieldsModal(fieldProduct);
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      alert(json.error || "Gagal menyimpan perubahan field.");
+      return;
     }
+    setEditingFieldId(null);
+    await openFieldsModal(fieldProduct);
   };
 
   const handleAddField = async (e: React.FormEvent) => {

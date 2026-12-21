@@ -3,9 +3,17 @@ import * as XLSX from "xlsx";
 import { getAdminSession } from "@/lib/admin-auth";
 import { dbQuery } from "@/lib/db";
 import { formatDateTimeWIB, formatDateWIB, formatTimeWIB } from "@/lib/format";
-import { buildOrderWhereClause } from "@/app/api/admin/orders/route";
+import { buildOrderWhereClause } from "@/lib/admin-orders";
 
 export const runtime = "nodejs";
+
+function sanitizeSpreadsheetCell(val: string): string {
+  if (val === "-") return val;
+  if (/^[=+\-@\t\r]/.test(val)) {
+    return `'${val}`;
+  }
+  return val;
+}
 
 export async function GET(req: NextRequest) {
   const admin = await getAdminSession();
@@ -65,12 +73,12 @@ export async function GET(req: NextRequest) {
 
   const exportRows = rows.map((r) => ({
     "ID Order": r.order_number,
-    Produk: r.product_name,
-    "Nama Anak": r.participant_name,
-    "Nama Orang Tua": r.customer_name,
-    "WhatsApp Orang Tua": r.customer_whatsapp,
-    Email: r.customer_email,
-    Kota: r.city,
+    Produk: sanitizeSpreadsheetCell(r.product_name),
+    "Nama Anak": sanitizeSpreadsheetCell(r.participant_name),
+    "Nama Orang Tua": sanitizeSpreadsheetCell(r.customer_name),
+    "WhatsApp Orang Tua": sanitizeSpreadsheetCell(r.customer_whatsapp),
+    Email: sanitizeSpreadsheetCell(r.customer_email),
+    Kota: sanitizeSpreadsheetCell(r.city),
     "Status Order": r.order_status,
     "Status Pembayaran": r.payment_status,
     Gratis: r.is_free ? "Ya" : "Tidak",
@@ -78,7 +86,9 @@ export async function GET(req: NextRequest) {
     Duplikat: r.is_duplicate ? "Ya" : "Tidak",
     Kehadiran: r.attendance_status,
     "Jadwal Sesi (WIB)": r.session_date
-      ? `${formatDateWIB(r.session_date)} ${formatTimeWIB(r.start_time || "", r.end_time)} - ${r.session_location || ""}`
+      ? sanitizeSpreadsheetCell(
+          `${formatDateWIB(r.session_date)} ${formatTimeWIB(r.start_time || "", r.end_time)} - ${r.session_location || ""}`
+        )
       : "-",
     "Tanggal Order (WIB)": formatDateTimeWIB(r.created_at),
   }));
